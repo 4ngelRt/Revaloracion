@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portafolio</title>
+
+<link rel="stylesheet" href="css/estilos.css">
+
+<style>
+.login-box{
+position:fixed;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+background: rgba(0,0,0,0.8);
+padding:40px;
+border-radius:15px;
+text-align:center;
+width:300px;
+z-index:1000;
+}
+
+.login-box input{
+width:100%;
+padding:10px;
+margin:10px 0;
+border:none;
+border-radius:8px;
+}
+
+.login-box button{
+width:100%;
+padding:10px;
+margin-top:10px;
+background:#3b82f6;
+color:white;
+border:none;
+border-radius:8px;
+cursor:pointer;
+}
+
+#mensaje{
+margin-top:10px;
+font-size:14px;
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="login-box">
+<h2>Iniciar Sesión</h2>
+
+<input type="text" id="matricula" placeholder="Matrícula">
+<input type="password" id="password" placeholder="Contraseña">
+
+<button onclick="login()">Entrar</button>
+<button onclick="registro()">Registrarse</button>
+
+<p id="mensaje"></p>
+</div>
+
+<!-- CONTENIDO -->
+<div class="container" style="display:none;">
+
+<header>
+<h1>Portafolio de Evidencias</h1>
+<p>Tercer Parcial</p>
+<button onclick="logout()" style="margin-top:10px;">Cerrar sesión</button>
+</header>
+
+<div class="card main fade">
+<h2>Bienvenido</h2>
+<p>Alumno: Ángel Treviño</p>
+<p>Carrera: TI</p>
+<p>Matrícula: 22593</p>
+</div>
+
+<h2 class="titulo fade">Actividades</h2>
+
+<div class="carousel fade">
+
+<button class="prev">&#10094;</button>
+
+<div class="carousel-track">
+
+<div class="slide">
+<h3>Actividad 1</h3>
+<p>Cuestionario de proyecto</p>
+<a href="archivos/Cuestionario de Evaluación de Avance.pdf" target="_blank">Ver</a>
+</div>
+
+<div class="slide">
+<h3>Actividad 2</h3>
+<p>DOM</p>
+<a href="archivos/UNIDAD II. MANIPULACIÓN DEL DOM.pdf" target="_blank">Ver</a>
+</div>
+
+<div class="slide">
+<h3>Actividad 3</h3>
+<p>Backend</p>
+<a href="archivos/DESARROLLO DEL BACKEND.pdf" target="_blank">Ver</a>
+</div>
+
+<div class="slide">
+<h3>Actividad 4</h3>
+<p>Frontend</p>
+<a href="archivos/DESARROLLO DEL FRONTEND.pdf" target="_blank">Ver</a>
+</div>
+
+<div class="slide">
+<h3>Actividad 5</h3>
+<p>Funciones JS</p>
+<a href="archivos/FUNCIONES SINCRONAS Y ASÍNCRONAS.pdf" target="_blank">Ver</a>
+</div>
+
+</div>
+
+<button class="next">&#10095;</button>
+
+</div>
+
+<div class="card main fade">
+<h2>Proyecto Final</h2>
+<p>Sistema: Reporta MTY</p>
+<p>PHP, MySQL, JavaScript</p>
+</div>
+
+</div>
+
+<footer>
+<p>© 2026 Portafolio</p>
+</footer>
+
+<!-- FIREBASE -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyC2MWAvCzYzMtSjwGhlddIdcguTcRfq2l4",
+  authDomain: "revaloracio.firebaseapp.com",
+  projectId: "revaloracio",
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+
+// VALIDAR MATRÍCULA
+function esMatriculaValida(m){
+    return /^[0-9]{5}$/.test(m);
+}
+
+// GENERAR CORREO INTERNO
+function generarCorreo(m){
+    return m + "@utvirtual.com";
+}
+
+// REGISTRO
+function registro(){
+    const matricula = document.getElementById("matricula").value;
+    const password = document.getElementById("password").value;
+
+    if(!esMatriculaValida(matricula)){
+        mensaje("Matrícula inválida (ej: 22593)");
+        return;
+    }
+
+    const correo = generarCorreo(matricula);
+
+    auth.createUserWithEmailAndPassword(correo, password)
+    .then(()=>{
+        mensaje("Registrado correctamente");
+    })
+    .catch(err=>{
+        mensaje(err.message);
+    });
+}
+
+// LOGIN
+function login(){
+    const matricula = document.getElementById("matricula").value;
+    const password = document.getElementById("password").value;
+
+    if(!esMatriculaValida(matricula)){
+        mensaje("Matrícula inválida");
+        return;
+    }
+
+    const correo = generarCorreo(matricula);
+
+    auth.signInWithEmailAndPassword(correo, password)
+    .then(()=>{
+        mostrarContenido();
+    })
+    .catch(()=>{
+        mensaje("Datos incorrectos");
+    });
+}
+
+// LOGOUT
+function logout(){
+    auth.signOut();
+}
+
+// SESIÓN
+auth.onAuthStateChanged(user=>{
+    if(user){
+        mostrarContenido();
+    }else{
+        document.querySelector(".login-box").style.display = "block";
+        document.querySelector(".container").style.display = "none";
+    }
+});
+
+// MOSTRAR CONTENIDO
+function mostrarContenido(){
+    document.querySelector(".login-box").style.display = "none";
+    document.querySelector(".container").style.display = "block";
+}
+
+// MENSAJE
+function mensaje(txt){
+    document.getElementById("mensaje").innerText = txt;
+}
+</script>
+
+<!-- CARRUSEL -->
+<script src="js/script.js"></script>
+
+</body>
+</html>
